@@ -23,7 +23,9 @@ export default function AttendancePage() {
     if (!selectedBatch || !token) return;
     fetchStudents(selectedBatch, { activeOnly: true }, token).then((studentData) => {
       setStudents(studentData);
-      fetchAttendance(selectedBatch, date, token).then((existingRecords) => {
+      // Fetch attendance for all students in this batch (regardless of what batch their attendance records were created in)
+      const studentIds = studentData.map(s => s._id);
+      fetchAttendance(selectedBatch, date, token, studentIds).then((existingRecords) => {
         const initial = {};
         studentData.forEach((s) => {
           const match = existingRecords.find((r) => r.studentId === s._id);

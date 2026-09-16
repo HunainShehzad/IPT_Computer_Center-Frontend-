@@ -122,11 +122,13 @@ export default function StudentHistoryPage() {
         const from = `${selYear}-${mm}-01`;
         const to   = `${selYear}-${mm}-${String(lastDay).padStart(2, "0")}`;
         const days = getWorkingDays(selYear, selMonth);
-        const data = await fetchAttendanceReport(String(selectedStudent.batchId), from, to, token);
+        // Fetch attendance for this specific student (regardless of batch)
+        const data = await fetchAttendanceReport(String(selectedStudent.batchId), from, to, token, [selectedStudent._id]);
         setWorkingDays(days);
         setAttendanceRecords(Array.isArray(data) ? data : []);
       } else {
-        const data = await fetchFees(String(selectedStudent.batchId), token);
+        // Fetch fees for this specific student (regardless of batch)
+        const data = await fetchFees(String(selectedStudent.batchId), token, [selectedStudent._id]);
         setFeeRecords(Array.isArray(data) ? data : []);
       }
       setHasReport(true);

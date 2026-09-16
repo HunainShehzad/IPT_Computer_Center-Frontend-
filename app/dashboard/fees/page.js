@@ -47,11 +47,19 @@ export default function FeesPage() {
 
   useEffect(() => {
     if (!selectedBatch || !token) return;
-    fetchStudents(selectedBatch, { activeOnly: true }, token).then((d) => setStudents(Array.isArray(d) ? d : []));
-    fetchFees(selectedBatch, token).then((d) => setFeeRecords(Array.isArray(d) ? d : []));
+    fetchStudents(selectedBatch, { activeOnly: true }, token).then((d) => {
+      const studentData = Array.isArray(d) ? d : [];
+      setStudents(studentData);
+      // Fetch fees for all students in this batch (regardless of what batch their fee records were created in)
+      const studentIds = studentData.map(s => s._id);
+      fetchFees(selectedBatch, token, studentIds).then((feeData) => setFeeRecords(Array.isArray(feeData) ? feeData : []));
+    });
   }, [selectedBatch, token]);
 
-  const refreshFees = () => fetchFees(selectedBatch, token).then((d) => setFeeRecords(Array.isArray(d) ? d : []));
+  const refreshFees = () => {
+    const studentIds = students.map(s => s._id);
+    return fetchFees(selectedBatch, token, studentIds).then((d) => setFeeRecords(Array.isArray(d) ? d : []));
+  };
 
   const monthColumns = (() => {
     if (students.length === 0) return [];

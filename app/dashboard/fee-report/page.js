@@ -42,11 +42,13 @@ export default function FeeReport() {
     }
     setLoading(true); setHasSearched(true); setStudents([]); setFeeRecords([]);
     try {
-      const [studentData, feeData] = await Promise.all([
-        fetchStudents(selectedBatch, { activeOnly: true }, token),
-        fetchFees(selectedBatch, token),
-      ]);
-      setStudents(Array.isArray(studentData) ? studentData : []);
+      const studentData = await fetchStudents(selectedBatch, { activeOnly: true }, token);
+      const studentsArray = Array.isArray(studentData) ? studentData : [];
+      setStudents(studentsArray);
+      
+      // Fetch fees for all students in this batch (regardless of what batch their fee records were created in)
+      const studentIds = studentsArray.map(s => s._id);
+      const feeData = await fetchFees(selectedBatch, token, studentIds);
       setFeeRecords(Array.isArray(feeData) ? feeData : []);
     } catch (err) {
       Swal.fire({ icon: "error", title: "Error", text: err.message || "Failed to load fee report.", confirmButtonColor: "#3b82f6", background: "#1e293b", color: "#f1f5f9" });

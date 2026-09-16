@@ -65,6 +65,12 @@ const navGroups = [
     ],
   },
   {
+    label: "ID Cards",
+    single: true,
+    href: "/dashboard/id-cards",
+    icon: CreditCard,
+  },
+  {
     label: "Notifications",
     single: true,
     href: "/dashboard/notifications",

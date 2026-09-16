@@ -1,18 +1,21 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
-import { UserPlus, Pencil, Trash2, Users, Camera } from "lucide-react";
+import { UserPlus, Pencil, Trash2, Users, Camera, CreditCard } from "lucide-react";
 import Swal from "sweetalert2";
+import { useRouter } from "next/navigation";
 import { fetchTeachers, createTeacher, updateTeacher, deleteTeacher, fetchBatches, uploadTeacherPhoto, deleteTeacherPhoto } from "@/lib/api";
 
-const DEPARTMENTS = ["Computer Department", "Language Department"];
+const DEPARTMENTS = ["Computer Department", "Language Department", "Coaching Center", "English Language", "Coaching Department"];
 const emptyForm = { name: "", email: "", phone: "", department: "", assignedBatches: [], username: "", status: "active", monthlySalary: "" };
 
 export default function TeacherManagement() {
   const { data: session } = useSession();
   const token = session?.accessToken;
+  const router = useRouter();
 
   const [teachers, setTeachers] = useState([]);
+
   const [batches, setBatches] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -145,6 +148,12 @@ export default function TeacherManagement() {
     } catch {
       Swal.fire({ icon: "error", title: "Error", text: "Network error.", confirmButtonColor: "#3b82f6", background: "#1e293b", color: "#f1f5f9" });
     }
+  };
+
+  // Handle Staff ID Card generation
+  const handleStaffIdCard = (teacher) => {
+    // Navigate to staff ID card page with teacher ID
+    router.push(`/dashboard/staff-id-cards?id=${teacher._id}&name=${encodeURIComponent(teacher.name)}`);
   };
 
   return (
@@ -287,6 +296,7 @@ export default function TeacherManagement() {
                 <td className="p-4">
                   <div className="flex gap-2">
                     <button onClick={() => handleEdit(t)} className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-100 transition-colors"><Pencil size={14} /></button>
+                    <button onClick={() => handleStaffIdCard(t)} className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 transition-colors" title="Generate Staff ID Card"><CreditCard size={14} /></button>
                     <button onClick={() => handleDelete(t._id, t.name)} className="p-1.5 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-100 transition-colors"><Trash2 size={14} /></button>
                   </div>
                 </td>
